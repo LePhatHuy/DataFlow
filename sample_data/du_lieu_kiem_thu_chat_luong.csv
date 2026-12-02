@@ -1,0 +1,6 @@
+﻿MaSP,TenSP,SoLuong,DonGia,Email,NgayBan,SoDienThoai
+SP001,Dép quai ngang,10,50000,khach1@example.com,2026-01-10,0901234567
+SP002,Dép sandal,15,80000,email-sai,2026-01-11,0912345678
+SP002,Dép sandal,15,80000,email-sai,2026-01-11,0912345678
+SP003,,abc,-50000,khach3@example.com,ngay-sai,12345
+SP004,Dép trẻ em,,hai mươi,,2026-02-01,0987654321

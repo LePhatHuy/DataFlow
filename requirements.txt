@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pandas
+openpyxl
+xlrd
+python-multipart
+jinja2
+itsdangerous
+python-dotenv
+defusedxml

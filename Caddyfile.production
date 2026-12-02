@@ -1,0 +1,8 @@
+# Replace this hostname with the real public domain.
+# It must match DATAFLOW_ALLOWED_HOSTS in .env.docker.
+# Caddy provisions and renews a publicly trusted HTTPS certificate when DNS
+# points to this server and inbound ports 80 and 443 are reachable.
+dataflow.example.com {
+    encode zstd gzip
+    reverse_proxy web:8000
+}

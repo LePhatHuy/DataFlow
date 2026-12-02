@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10182b">
+    <title>Đăng nhập — DataFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <style>
+        .auth-page{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 15% 15%,rgba(111,94,252,.15),transparent 32%),radial-gradient(circle at 85% 80%,rgba(44,190,156,.12),transparent 30%),#f4f6fb}
+        .auth-layout{width:min(980px,100%);display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;border:1px solid #e6eaf2;border-radius:28px;background:#fff;box-shadow:0 28px 80px rgba(26,38,68,.12)}
+        .auth-aside{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:570px;padding:42px;color:#fff;background:linear-gradient(145deg,#111b32,#252956 58%,#514a9e)}
+        .auth-aside:before,.auth-aside:after{position:absolute;z-index:-1;content:"";border:1px solid rgba(255,255,255,.12);border-radius:50%}
+        .auth-aside:before{width:420px;height:420px;right:-170px;top:90px;box-shadow:0 0 0 38px rgba(255,255,255,.025),0 0 0 78px rgba(255,255,255,.025)}
+        .auth-aside:after{width:210px;height:210px;right:40px;bottom:-120px;background:rgba(89,225,190,.08);filter:blur(4px)}
+        .auth-brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:-.7px}
+        .auth-brand-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(120,228,197,.28);border-radius:15px;color:#78e4c5;background:rgba(120,228,197,.11)}
+        .auth-aside-copy{max-width:390px;margin:48px 0}
+        .auth-eyebrow{color:#a9a4ff;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+        .auth-aside h1{margin:17px 0 15px;color:#fff;font-size:clamp(30px,4vw,43px);line-height:1.18;letter-spacing:-1.7px}
+        .auth-aside p{max-width:360px;color:#c1c7dd;font-size:13px;line-height:1.85}
+        .auth-aside-foot{color:#909bb8;font-size:11px}
+        .auth-form-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,58px)}
+        .auth-form-panel h2{margin:0;color:#17223b;font-size:27px;letter-spacing:-.9px}
+        .auth-subtitle{margin:9px 0 30px;color:#78839a;font-size:13px;line-height:1.7}
+        .auth-field{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-bottom:18px;min-width:0;pointer-events:auto}
+        .auth-field label{color:#34415d;font-size:12px;font-weight:750;pointer-events:none}
+        .auth-field input{
+            position:relative;z-index:2;display:block;box-sizing:border-box;
+            width:100%;min-width:0;height:52px;min-height:52px;
+            margin:0;padding:0 16px;
+            border:1px solid #d9e2ef;border-radius:14px;
+            color:#17223b;background:#fbfcfe;
+            font-family:inherit;font-size:14px;font-weight:500;line-height:normal;
+            direction:ltr;text-align:left;caret-color:#6256dc;
+            cursor:text;pointer-events:auto;user-select:text;-webkit-user-select:text;
+            -webkit-appearance:none;appearance:none;outline:none;
+        }
+        .auth-field input:hover{border-color:#b8c6da;background:#fff}
+        .auth-field input:focus,.auth-field input:focus-visible{
+            border-color:#7567e8;box-shadow:0 0 0 4px rgba(109,93,252,.12);
+            background:#fff;outline:none;
+        }
+        .auth-field input::selection{color:#17223b;background:#dcd7ff}
+        .auth-field input:-webkit-autofill{
+            -webkit-text-fill-color:#17223b;
+            box-shadow:0 0 0 1000px #fff inset;
+        }
+        .auth-form-panel form,.auth-form-panel .auth-field{position:relative;z-index:1;pointer-events:auto}
+        .auth-submit{width:100%;min-height:48px;margin-top:7px;border:0;border-radius:12px;color:#fff;background:linear-gradient(105deg,#6256dc,#796bea);font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 9px 20px rgba(98,86,220,.2)}
+        .auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
+        .auth-error{margin:0 0 16px;padding:11px 13px;border:1px solid #f1c9c6;border-radius:11px;color:#a32620;background:#fff5f4;font-size:12px;line-height:1.6}
+        .auth-security-note{margin-top:23px;padding:12px 13px;border-radius:11px;color:#68758a;background:#f5f7fb;font-size:11px;line-height:1.65}
+        @media(max-width:720px){.auth-layout{grid-template-columns:1fr}.auth-aside{min-height:250px;padding:27px}.auth-aside-copy{margin:34px 0 16px}.auth-aside h1{font-size:30px}.auth-aside-foot{display:none}.auth-form-panel{padding:30px 25px 34px}}
+    </style>
+</head>
+<body>
+    <main class="auth-page">
+        <div class="auth-layout">
+            <section class="auth-aside" aria-label="Giới thiệu DataFlow">
+                <div class="auth-brand"><span class="auth-brand-mark">↗</span><span>DataFlow</span></div>
+                <div class="auth-aside-copy">
+                    <div class="auth-eyebrow">DATA WORKSPACE</div>
+                    <h1>Dữ liệu rõ ràng.<br>Quyết định tự tin.</h1>
+                    <p>Một không gian làm việc để kiểm tra chất lượng, làm sạch, tổng hợp và trực quan hóa dữ liệu bảng tính.</p>
+                </div>
+                <div class="auth-aside-foot">DataFlow · Excel & CSV Analytics</div>
+            </section>
+            <section class="auth-form-panel">
+                <h2>Chào mừng trở lại</h2>
+                <p class="auth-subtitle">Đăng nhập để tiếp tục làm việc với dữ liệu của bạn.</p>
+                {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+                <form action="/login" method="post" autocomplete="on">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="auth-field">
+                        <label for="username">Tên đăng nhập</label>
+                        <input id="username" name="username" type="text" minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                    </div>
+                    <div class="auth-field">
+                        <label for="password">Mật khẩu</label>
+                        <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+                    </div>
+                    <button class="auth-submit" type="submit">Đăng nhập vào DataFlow</button>
+                </form>
+                <div class="auth-security-note">Tài khoản được cấp bởi quản trị viên. DataFlow không mở đăng ký công khai để hạn chế truy cập trái phép.</div>
+            </section>
+        </div>
+    </main>
+    <script>
+        // Keep both credentials fields reliably focusable; native click placement remains unchanged.
+        document.querySelectorAll('.auth-field input').forEach((field) => {
+            field.addEventListener('pointerdown', () => {
+                if (!field.disabled && !field.readOnly) {
+                    field.focus({ preventScroll: true });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dataflow:1.0.0
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      DATAFLOW_UPLOAD_DIR: /data/uploads
+      DATAFLOW_EXPORT_DIR: /data/exports
+      DATAFLOW_DATABASE_PATH: /data/excel_web.db
+    volumes:
+      - dataflow_data:/data
+    # Local testing is limited to this computer. Caddy reaches the container
+    # through the private Docker network; do not change this to 0.0.0.0.
+    ports:
+      - "127.0.0.1:8000:8000"
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    healthcheck:
+      # HTTPSRedirectMiddleware redirects raw HTTP health probes in production.
+      # A TCP readiness check avoids false unhealthy status behind the TLS proxy.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s=socket.create_connection(('127.0.0.1', 8000), timeout=3); s.close()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    networks:
+      dataflow_net:
+        ipv4_address: 172.31.250.11
+
+  caddy:
+    image: caddy:2.11.7-alpine
+    profiles:
+      - production
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.production:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    networks:
+      dataflow_net:
+        ipv4_address: 172.31.250.10
+
+volumes:
+  dataflow_data:
+    name: dataflow_data
+  caddy_data:
+    name: dataflow_caddy_data
+  caddy_config:
+    name: dataflow_caddy_config
+
+networks:
+  dataflow_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24

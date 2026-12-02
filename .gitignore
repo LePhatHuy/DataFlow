@@ -1,0 +1,63 @@
+# ==========================================
+# DataFlow - Git Ignore
+# ==========================================
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Local backup
+app_backup/
+**/app_backup/
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Uploaded user files
+uploads/*
+!uploads/.gitkeep
+
+# Generated Excel reports
+exports/*
+!exports/.gitkeep
+
+# Log files
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.old
+
+# DataFlow Docker local secrets and persistent data
+.env.docker
+dataflow-backup*.tar.gz
+
+# Keep example configurations in Git
+!.env.docker.local.example
+!.env.docker.production.example

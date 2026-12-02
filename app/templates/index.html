@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Tải lên, kiểm tra chất lượng, làm sạch, tổng hợp và xuất báo cáo Excel bằng Python.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10182b">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DataFlow — Excel Data Cleaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến nội dung chính</a>
+
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Thanh điều hướng chính">
+            <a class="brand" href="#mainContent" aria-label="DataFlow - Trang tổng quan">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" role="img"><rect x="2" y="2" width="36" height="36" rx="12" fill="currentColor" opacity=".14"/><path d="M10 25.5 16.2 19l4.8 4.4L30 13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 13H30v5.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="brand-copy"><strong>DataFlow</strong><small>PHÂN TÍCH DỮ LIỆU</small></span>
+            </a>
+
+            <div class="sidebar-label">KHÔNG GIAN LÀM VIỆC</div>
+            <nav class="sidebar-nav quick-nav" aria-label="Điều hướng chức năng">
+                <a class="nav-item active" href="#mainContent">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    <span>Tổng quan</span>
+                </a>
+                <a class="nav-item" href="#uploadSection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+                    <span>Tải dữ liệu</span><span class="nav-index">01</span>
+                </a>
+                <a class="nav-item" href="#analysisSection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8.5 11l1.7 1.7 3.3-3.6"/></svg>
+                    <span>Kiểm tra chất lượng</span><span class="nav-index">02</span>
+                </a>
+                <a class="nav-item" href="#cleanSection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/><path d="m5 4 14 16" opacity=".15"/></svg>
+                    <span>Làm sạch dữ liệu</span><span class="nav-index">03</span>
+                </a>
+                <a class="nav-item" href="#aggregationSection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7"/><path d="M3 20h18"/></svg>
+                    <span>Thống kê & biểu đồ</span><span class="nav-index">04</span>
+                </a>
+                <a class="nav-item" href="#reportSection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></svg>
+                    <span>Xuất báo cáo</span><span class="nav-index">05</span>
+                </a>
+                <a class="nav-item" href="#historySection">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                    <span>Lịch sử xử lý</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-status-card">
+                <div class="sidebar-status-head"><span class="status-dot" aria-hidden="true"></span><span>TRẠNG THÁI HỆ THỐNG</span></div>
+                <div id="backendStatus" class="backend-status" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="backendStatusText">Đang kiểm tra kết nối...</span>
+                </div>
+                <p>Kiểm tra kết nối để sử dụng các công cụ xử lý dữ liệu.</p>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-avatar" aria-hidden="true">DF</div>
+                <div><strong>DataFlow</strong><small>KHÔNG GIAN DỮ LIỆU</small></div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <div class="breadcrumbs"><span>Không gian làm việc</span><span class="breadcrumb-separator">/</span><strong>Trung tâm dữ liệu</strong></div>
+                <div class="topbar-actions">
+                    <span class="local-badge"><span></span> CSV · XLSX · XLS</span>
+                    <a class="topbar-docs" href="#workflowPanel" title="Xem quy trình xử lý dữ liệu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="m3.5 6 .8.8L6 5M3.5 12l.8.8L6 11M3.5 18l.8.8L6 17"/></svg>
+                        <span>Quy trình</span>
+                    </a>
+                    <span class="topbar-user" title="Tài khoản đang đăng nhập">{{ current_username }}</span>
+                    <form class="logout-form" action="/logout" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="logout-button" type="submit" aria-label="Đăng xuất khỏi DataFlow">Đăng xuất</button>
+                    </form>
+                </div>
+            </header>
+
+            <main id="mainContent" class="main-content">
+                <section class="hero-banner" aria-label="Giới thiệu hệ thống">
+                    <div class="hero-copy">
+                        <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> NỀN TẢNG PHÂN TÍCH DỮ LIỆU</div>
+                        <h1>Biến dữ liệu thành<br><span>quyết định rõ ràng.</span></h1>
+                        <p>Tải lên, kiểm tra, làm sạch và khám phá dữ liệu Excel trong một quy trình liền mạch.</p>
+                        <div class="hero-actions">
+                            <a class="button button-light" href="#uploadSection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg> Bắt đầu xử lý <span aria-hidden="true">↗</span></a>
+                            <a class="hero-text-link" href="#reportSection">Khám phá báo cáo <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+                        <div class="art-card art-card-main">
+                            <div class="art-card-top"><span class="art-card-icon">▦</span><span class="art-card-label">TỔNG QUAN DỮ LIỆU</span><span class="art-menu">•••</span></div>
+                            <div class="art-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <div class="art-card-bottom"><span><b></b> Dữ liệu sạch hơn</span><strong>+24.8%</strong></div>
+                        </div>
+                        <div class="art-float art-float-check"><span>✓</span><div><strong>Đã phân tích</strong><small>Chất lượng dữ liệu</small></div></div>
+                        <div class="art-float art-float-chart"><span class="mini-chart"><i></i><i></i><i></i><i></i><i></i></span><div><strong>Phân tích</strong><small>Thống kê theo nhóm</small></div></div>
+                    </div>
+                    <div class="hero-decoration" aria-hidden="true"></div>
+                </section>
+
+                <section class="workflow-panel" id="workflowPanel" aria-label="Quy trình xử lý dữ liệu">
+                    <div class="workflow-intro"><span class="workflow-overline">QUY TRÌNH</span><strong>Từ tệp thô đến báo cáo</strong></div>
+                    <div class="workflow-track">
+                        <a class="workflow-step" href="#uploadSection"><span class="workflow-icon">01</span><span><b>Tải tệp</b><small>CSV · Excel</small></span></a>
+                        <span class="workflow-connector" aria-hidden="true"></span>
+                        <a class="workflow-step" href="#analysisSection"><span class="workflow-icon">02</span><span><b>Phân tích</b><small>Kiểm tra lỗi</small></span></a>
+                        <span class="workflow-connector" aria-hidden="true"></span>
+                        <a class="workflow-step" href="#cleanSection"><span class="workflow-icon">03</span><span><b>Làm sạch</b><small>Chuẩn hóa</small></span></a>
+                        <span class="workflow-connector" aria-hidden="true"></span>
+                        <a class="workflow-step" href="#aggregationSection"><span class="workflow-icon">04</span><span><b>Khám phá</b><small>Thống kê</small></span></a>
+                        <span class="workflow-connector" aria-hidden="true"></span>
+                        <a class="workflow-step" href="#reportSection"><span class="workflow-icon workflow-icon-last">05</span><span><b>Xuất báo cáo</b><small>Tệp Excel</small></span></a>
+                    </div>
+                </section>
+
+                <div class="page-section-heading">
+                    <div><span class="section-kicker">BẮT ĐẦU TẠI ĐÂY</span><h2>Không gian xử lý dữ liệu</h2><p>Chọn một tệp để kích hoạt các công cụ phân tích bên dưới.</p></div>
+                    <div class="page-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5h11l5 5v10z"/><path d="M15 4.5v5h5M8 13h8M8 16.5h8"/></svg></div>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="card upload-card" id="uploadSection">
+                        <div class="card-heading-row">
+                            <div class="section-icon section-icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></div>
+                            <div class="card-heading-copy"><div class="section-kicker">BƯỚC 01</div><h2>Tải dữ liệu lên</h2><p>Chọn nguồn dữ liệu để bắt đầu quy trình.</p></div>
+                            <span class="card-badge">Bắt đầu</span>
+                        </div>
+                        <form id="uploadForm">
+                            <label for="fileInput">Tệp dữ liệu của bạn</label>
+                            <div class="file-picker-shell">
+                                <div class="file-picker-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4M9 13h6M9 16h6"/></svg></div>
+                                <div class="file-picker-content"><strong>Chọn tệp từ máy tính</strong><span>Excel hoặc CSV · tối đa 10 MB</span></div>
+                                <input type="file" id="fileInput" name="file" accept=".xlsx,.xls,.csv" required>
+                            </div>
+                            <button type="submit" id="uploadButton" class="button button-primary button-wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg> Tải lên và xem dữ liệu <span aria-hidden="true">→</span></button>
+                        </form>
+                        <div class="supported-formats"><span class="format-chip format-xlsx">XLSX</span><span class="format-chip format-xls">XLS</span><span class="format-chip format-csv">CSV</span><span class="supported-note">Giới hạn 10 MB mỗi tệp.</span></div>
+                        <div id="message" class="message" role="status" aria-live="polite"></div>
+                    </section>
+
+                    <section class="card metrics-card" id="metadataSection">
+                        <div class="card-heading-row">
+                            <div class="section-icon section-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg></div>
+                            <div class="card-heading-copy"><div class="section-kicker">TỔNG QUAN</div><h2>Thông tin dữ liệu</h2><p>Thống kê của tệp đang chọn.</p></div>
+                        </div>
+                        <div class="metric-stack">
+                            <div class="metric-tile metric-violet"><div class="metric-top"><span>Số dòng dữ liệu</span><span class="metric-symbol">↕</span></div><strong id="rowCount">0</strong><small>Quan sát trong toàn bộ tệp</small></div>
+                            <div class="metric-pair">
+                                <div class="metric-tile metric-blue"><div class="metric-top"><span>Số cột</span><span class="metric-symbol">▦</span></div><strong id="columnCount">0</strong></div>
+                                <div class="metric-tile metric-mint"><div class="metric-top"><span>Dòng xem trước</span><span class="metric-symbol">⌕</span></div><strong id="previewCount">0</strong></div>
+                            </div>
+                        </div>
+                        <div class="current-file-row"><span class="file-mini-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4"/></svg></span><div><span>TỆP ĐANG CHỌN</span><p id="fileName" class="description">Chưa có tệp được chọn.</p></div><span class="current-file-status">●</span></div>
+                    </section>
+                </div>
+
+                <section class="card content-card" id="previewSection">
+                    <div class="section-header">
+                        <div class="section-icon section-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg></div>
+                        <div class="section-title-copy"><div class="section-kicker">DỮ LIỆU NGUỒN</div><h2>Xem trước dữ liệu</h2><p>Xem nhanh tối đa 100 dòng đầu tiên trước khi phân tích.</p></div>
+                        <span class="section-trailing-tag">Preview</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="previewTable"><thead><tr><th>Dữ liệu sẽ xuất hiện tại đây</th></tr></thead><tbody><tr><td>Vui lòng tải lên một tệp Excel hoặc CSV.</td></tr></tbody></table>
+                    </div>
+                </section>
+
+                <section class="card content-card" id="analysisSection">
+                    <div class="section-header">
+                        <div class="section-icon section-icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 20H3z"/><path d="M12 9v4m0 3.5v.1"/></svg></div>
+                        <div class="section-title-copy"><div class="section-kicker">BƯỚC 02</div><h2>Phân tích chất lượng dữ liệu</h2><p>Phát hiện ô thiếu, dòng trùng lặp và giá trị sai định dạng dựa trên quy tắc nhận diện.</p></div>
+                        <span class="section-trailing-tag tag-warning">Chất lượng dữ liệu</span>
+                    </div>
+                    <button type="button" id="analyzeButton" class="button button-primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg> Phân tích dữ liệu đang xem</button>
+                    <div id="analysisResults" class="analysis-results" aria-live="polite"><div class="empty-state"><span class="empty-icon">⌕</span><strong>Chưa có báo cáo chất lượng</strong><p>Tải lên tệp hoặc chọn một tệp trong lịch sử, sau đó bắt đầu phân tích.</p></div></div>
+                </section>
+
+                <section class="card content-card" id="cleanSection">
+                    <div class="section-header">
+                        <div class="section-icon section-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/><circle cx="6" cy="7" r="1.5"/><circle cx="17" cy="12" r="1.5"/><circle cx="10" cy="17" r="1.5"/></svg></div>
+                        <div class="section-title-copy"><div class="section-kicker">BƯỚC 03</div><h2>Làm sạch và xuất dữ liệu</h2><p>Áp dụng quy tắc có kiểm soát, tạo tệp mới và giữ nguyên dữ liệu nguồn.</p></div>
+                        <span class="section-trailing-tag tag-success">Xử lý có kiểm soát</span>
+                    </div>
+                    <div class="clean-form">
+                        <div class="settings-grid">
+                            <div class="form-field"><label for="missingStrategy">Cách xử lý ô thiếu</label><select id="missingStrategy"><option value="keep">Giữ ô trống</option><option value="fill_numeric_median">Điền ô thiếu ở cột số bằng trung vị</option><option value="drop_rows">Xóa dòng có ô thiếu</option></select><p class="note">Trung vị chỉ áp dụng cho cột số nhận diện được.</p></div>
+                            <div class="form-field"><label for="invalidStrategy">Cách xử lý giá trị sai định dạng</label><select id="invalidStrategy"><option value="blank">Đổi ô sai định dạng thành ô trống</option><option value="drop_rows">Xóa dòng có giá trị sai định dạng</option><option value="keep">Giữ nguyên giá trị sai định dạng</option></select><p class="note">Hệ thống không tự đoán giá trị đúng.</p></div>
+                        </div>
+                        <label class="checkbox-field" for="removeDuplicates"><input type="checkbox" id="removeDuplicates" checked><span><strong>Loại bỏ dòng trùng lặp hoàn toàn</strong><small>Giữ lần xuất hiện đầu tiên và bỏ các bản sao dư thừa.</small></span></label>
+                        <button type="button" id="cleanButton" class="button button-primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg> Làm sạch và tạo tệp Excel</button>
+                    </div>
+                    <div id="cleanResults" class="clean-results" aria-live="polite"><div class="empty-state"><span class="empty-icon">✦</span><strong>Sẵn sàng làm sạch dữ liệu</strong><p>Chọn dữ liệu và quy tắc xử lý để tạo một bản Excel đã làm sạch.</p></div></div>
+                    <div id="cleanedPreviewSection" hidden><div class="subsection-heading"><h3>Xem trước dữ liệu sau làm sạch</h3><span class="section-trailing-tag tag-success">Dữ liệu đã làm sạch</span></div><p class="description">Chỉ hiển thị tối đa 100 dòng đầu tiên của tệp mới.</p><div class="table-wrapper"><table id="cleanedPreviewTable"><thead><tr><th>Kết quả sẽ xuất hiện tại đây</th></tr></thead><tbody><tr><td>Chưa có kết quả làm sạch.</td></tr></tbody></table></div></div>
+                </section>
+
+                <section class="card content-card" id="aggregationSection">
+                    <div class="section-header">
+                        <div class="section-icon section-icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7"/><path d="M3 20h18"/></svg></div>
+                        <div class="section-title-copy"><div class="section-kicker">BƯỚC 04</div><h2>Tổng hợp dữ liệu và trực quan hóa</h2><p>Nhóm dữ liệu, so sánh chỉ số và trực quan hóa kết quả bằng biểu đồ.</p></div>
+                        <span class="section-trailing-tag tag-purple">Phân tích</span>
+                    </div>
+                    <div class="aggregation-form">
+                        <div class="form-field"><label for="groupByColumn">Nhóm dữ liệu theo cột</label><select id="groupByColumn" disabled><option value="">Hãy tải lên hoặc chọn một tệp trước</option></select><p class="note">Ví dụ: nhóm theo LoaiSP để so sánh loại sản phẩm.</p></div>
+                        <div class="form-field"><label for="aggregationType">Phép tính</label><select id="aggregationType" disabled><option value="count">Đếm số dòng trong mỗi nhóm</option><option value="sum">Tính tổng một cột số</option><option value="mean">Tính trung bình một cột số</option></select></div>
+                        <div class="form-field" id="valueColumnField" hidden><label for="valueColumn">Cột số cần tính</label><select id="valueColumn" disabled><option value="">Chưa có cột số</option></select><p class="note">Ví dụ: SoLuong hoặc DonGia.</p><p class="note" id="noNumericColumnsNote" hidden>Chưa nhận diện được cột số. Bạn vẫn có thể chọn chế độ đếm số dòng.</p></div>
+                        <div class="form-field"><label for="topN">Số nhóm hiển thị</label><select id="topN"><option value="5">Top 5 nhóm</option><option value="10" selected>Top 10 nhóm</option><option value="20">Top 20 nhóm</option><option value="50">Top 50 nhóm</option></select><p class="note">Giới hạn nhóm trên báo cáo, không thay đổi tệp gốc.</p></div>
+                        <div class="aggregation-actions"><div><strong>Khám phá xu hướng trong dữ liệu</strong><span>Chạy thống kê theo cấu hình bạn chọn.</span></div><button type="button" id="aggregateButton" class="button button-primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7"/><path d="M3 20h18"/></svg> Tổng hợp và tạo biểu đồ</button></div>
+                    </div>
+                    <div id="aggregateResults" class="aggregate-results" aria-live="polite"><div class="empty-state"><span class="empty-icon">▥</span><strong>Biểu đồ sẽ xuất hiện tại đây</strong><p>Chọn cột nhóm và phép tính để trực quan hóa dữ liệu.</p></div></div>
+                </section>
+
+                <section class="card content-card report-card" id="reportSection">
+                    <div class="report-banner-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></svg></div>
+                    <div class="section-header report-header">
+                        <div class="section-title-copy"><div class="section-kicker">BƯỚC 05</div><h2>Xuất báo cáo thống kê Excel</h2><p>Tạo tệp Excel gồm nhiều trang tính: tổng quan, bảng tổng hợp, biểu đồ, dữ liệu nguồn và chất lượng dữ liệu.</p></div>
+                        <span class="section-trailing-tag tag-success">Báo cáo Excel</span>
+                    </div>
+                    <div class="report-feature-list"><span><i>✓</i> 5 trang tính</span><span><i>✓</i> Biểu đồ Excel</span><span><i>✓</i> Dữ liệu gốc được giữ nguyên</span></div>
+                    <p class="note">Báo cáo sử dụng cấu hình ở mục Thống kê. Bạn không cần chạy tổng hợp trước, chỉ cần chọn cột nhóm và phép tính.</p>
+                    <button type="button" id="reportButton" class="button button-primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 16v4h14v-4"/></svg> Xuất báo cáo thống kê Excel</button>
+                    <div id="reportResults" class="report-results" aria-live="polite"><div class="empty-state"><span class="empty-icon">⇩</span><strong>Chưa có báo cáo</strong><p>Chọn dữ liệu và cấu hình thống kê để tạo báo cáo Excel.</p></div></div>
+                </section>
+
+                <section class="card content-card" id="historySection">
+                    <div class="section-header">
+                        <div class="section-icon section-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+                        <div class="section-title-copy"><div class="section-kicker">HOẠT ĐỘNG GẦN ĐÂY</div><h2>Lịch sử tải dữ liệu</h2><p>Chọn lại tệp đã tải lên để xem trước và tiếp tục xử lý.</p></div>
+                        <button type="button" id="refreshHistory" class="button button-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-3L4 10"/><path d="M4 5v5h5M4 13a8 8 0 0 0 14.8 3L20 14"/><path d="M20 19v-5h-5"/></svg> Làm mới</button>
+                    </div>
+                    <div class="table-wrapper"><table id="historyTable"><thead><tr><th>Mã</th><th>Tên tệp</th><th>Loại</th><th>Số dòng</th><th>Số cột</th><th>Thời gian</th><th>Thao tác</th></tr></thead><tbody><tr><td colspan="7">Chưa có dữ liệu lịch sử.</td></tr></tbody></table></div>
+                </section>
+
+                <footer class="site-footer">
+                    <div class="footer-brand"><span class="footer-brand-mark">↗</span><div><strong>DataFlow</strong><small>KHÔNG GIAN DỮ LIỆU</small></div></div>
+                    <p>Công cụ hỗ trợ xử lý bảng tính, phân tích chất lượng và tạo báo cáo.</p>
+                    <div class="footer-links"><a href="#uploadSection">Tải dữ liệu</a><a href="#reportSection">Xuất báo cáo</a></div>
+                    <p class="footer-note">Tải lên, kiểm tra chất lượng, làm sạch, thống kê và xuất báo cáo trên cùng một nền tảng.</p>
+                </footer>
+            </main>
+        </div>
+    </div>
+    <script src="{{ url_for('static', path='/app.js') }}"></script>
+    <script>
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach((link) => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach((item) => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
